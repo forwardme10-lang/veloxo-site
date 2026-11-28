@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Event ID card · Veloxo</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="../assets/app-icon-512.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap">
+<style>
+  /* veloxo.in/c/<code>: what a phone camera shows for the QR on an event ID card (Meals, kit and ID cards, M5).
+     No personal details here: volunteers check the card with the counter's scanner page. */
+  body { margin: 0; min-height: 100vh; background: #f7f6fb; font-family: Outfit, system-ui, sans-serif; color: #1f2226; display: flex; align-items: center; justify-content: center; }
+  main { max-width: 420px; margin: 16px; background: #fff; border-radius: 24px; padding: 28px 22px; box-shadow: 0 6px 20px rgba(40,20,90,.06); text-align: center; }
+  img { width: 52px; height: 52px; border-radius: 14px; }
+  h1 { font-size: 24px; margin: 14px 0 8px; }
+  p { font-size: 16px; line-height: 1.5; color: #4b5563; margin: 0 0 10px; }
+  code { font-size: 15px; letter-spacing: 1px; background: #f5f3ff; color: #5b21b6; padding: 3px 8px; border-radius: 8px; }
+</style>
+</head>
+<body>
+<main>
+  <img src="../assets/app-icon-512.png" alt="Veloxo">
+  <h1>Event ID card</h1>
+  <p>This card is for meals, kit and entry at the event. Volunteers scan it at the counter.</p>
+  <p id="code-line" hidden>Card code <code id="code"></code></p>
+  <p>Found a card? Hand it to the event’s help desk.</p>
+</main>
+<script>
+  var q = (new URLSearchParams(location.search).get('q') || '').toUpperCase();
+  if (/^[A-HJ-NP-Z2-9]{12}$/.test(q)) { document.getElementById('code').textContent = q; document.getElementById('code-line').hidden = false; }
+</script>
+</body>
+</html>

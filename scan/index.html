@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Counter · Veloxo</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="../assets/app-icon-512.png">
+<meta name="theme-color" content="#1a1d22">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap">
+<style>
+  /* veloxo.in/scan/<code>: the volunteers' scanner for Meals, kit and ID cards (M6). Spec: F12 join, F14 scan,
+     F14a type a number, F15 served, F16 already, F16a problems, F13 kit desk, F17 / F18 areas. */
+  :root { --ink: #1f2226; --muted: #5f6b7a; --accent: #5b21b6; --soft: #f5f3ff; --line: #e3e7ec; --dark: #1a1d22;
+          --green: #15803d; --red: #b91c1c; --amber: #b45309; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; font-family: Outfit, system-ui, sans-serif; color: var(--ink); background: #f7f6fb; }
+  body.dark { background: var(--dark); color: #fff; }
+  main { max-width: 480px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; }
+  .pad { padding: 18px 16px calc(24px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 14px; }
+  .kick { font-size: 13px; font-weight: 800; letter-spacing: .08em; color: var(--accent); }
+  h1 { font-size: 28px; line-height: 1.15; margin: 0; }
+  h2 { font-size: 22px; margin: 0; }
+  p { margin: 0; font-size: 16px; line-height: 1.5; }
+  .muted { color: var(--muted); }
+  .small { font-size: 14px; line-height: 1.45; }
+  .card { background: #fff; border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 6px 20px rgba(40,20,90,.06); color: var(--ink); }
+  label { font-size: 14px; font-weight: 600; color: #3a414b; }
+  input { width: 100%; min-height: 54px; border: 1.5px solid var(--line); border-radius: 14px; padding: 0 14px; font: 600 18px Outfit, system-ui, sans-serif; color: var(--ink); background: #fbfaff; }
+  input:focus { outline: none; border-color: var(--accent); background: #fff; }
+  #pin { font-size: 30px; letter-spacing: 14px; text-align: center; }
+  .btn { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 56px; border-radius: 999px; border: 0; background: var(--accent); color: #fff; font: 700 17px Outfit, system-ui, sans-serif; cursor: pointer; text-decoration: none; }
+  .btn.ghost { background: transparent; color: inherit; border: 1.5px solid currentColor; }
+  .btn.white { background: #fff; color: var(--ink); }
+  .btn:disabled { opacity: .55; }
+  .link { background: none; border: 0; color: inherit; font: 700 16px Outfit, system-ui, sans-serif; min-height: 44px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+  .err { color: var(--red); font-size: 15px; min-height: 0; }
+  .note { background: var(--soft); color: #3b1576; border-radius: 14px; padding: 12px 14px; font-size: 15px; line-height: 1.45; }
+  .hide { display: none !important; }
+
+  /* scanning */
+  .bar { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 16px 16px 8px; }
+  .bar .t { font-size: 21px; font-weight: 800; }
+  .bar .s { font-size: 14px; opacity: .75; margin-top: 2px; }
+  .online { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; padding: 5px 10px; border-radius: 999px; background: rgba(255,255,255,.1); white-space: nowrap; }
+  .online i { width: 8px; height: 8px; border-radius: 4px; background: #4ade80; }
+  .online.off i { background: #f87171; }
+  .cam { position: relative; margin: 8px 16px; border-radius: 22px; overflow: hidden; background: #000; aspect-ratio: 1 / 1; }
+  .cam video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .cam .frame { position: absolute; inset: 16%; border: 3px solid #a78bfa; border-radius: 18px; box-shadow: 0 0 0 999px rgba(0,0,0,.25); }
+  .cam .msg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; padding: 24px; font-size: 16px; line-height: 1.5; }
+  .hint { text-align: center; font-size: 15px; opacity: .8; padding: 4px 16px 0; }
+  .counts { margin: 12px 16px; background: rgba(255,255,255,.08); border-radius: 18px; padding: 14px 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .counts b { display: block; font-size: 26px; font-weight: 800; }
+  .counts span { font-size: 13px; opacity: .75; }
+  .row-btns { padding: 6px 16px calc(20px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 10px; }
+
+  /* results */
+  .res { min-height: 100vh; display: flex; flex-direction: column; background: #fff; color: var(--ink); }
+  .res .head { padding: 22px 18px 20px; color: #fff; display: flex; flex-direction: column; gap: 4px; }
+  .res .head .k { font-size: 13px; font-weight: 700; opacity: .85; }
+  .res .head h1 { font-size: 32px; }
+  .res.good .head { background: var(--green); }
+  .res.bad .head { background: var(--red); }
+  .res.warn .head { background: var(--amber); }
+  .res.kit .head { background: var(--accent); }
+  .person { display: flex; gap: 14px; align-items: center; padding: 18px 18px 6px; }
+  .photo { width: 96px; height: 124px; border-radius: 14px; background: #e8eaed; object-fit: cover; flex-shrink: 0; display: grid; place-items: center; color: #5f6b7a; font-weight: 800; font-size: 22px; }
+  .person b { display: block; font-size: 24px; line-height: 1.15; }
+  .person .meta { font-size: 15px; color: var(--muted); margin-top: 4px; line-height: 1.4; }
+  .food { display: inline-flex; align-items: center; gap: 8px; margin-top: 8px; padding: 6px 12px; border-radius: 999px; border: 2px solid currentColor; font-weight: 800; letter-spacing: .04em; font-size: 16px; }
+  .food.veg { color: var(--green); }
+  .food.nv { color: #8b2e0e; }
+  .res .body { padding: 6px 18px 18px; display: flex; flex-direction: column; gap: 12px; flex: 1; }
+  .res .foot { padding: 0 18px calc(20px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 10px; }
+  .check { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1.5px solid var(--line); border-radius: 14px; font-size: 17px; font-weight: 600; }
+  .check input { width: 24px; height: 24px; min-height: 0; accent-color: var(--accent); }
+  .found { display: flex; gap: 12px; align-items: center; width: 100%; padding: 10px 0; border: 0; border-bottom: 1px solid #eef0f3; background: none; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+  .found img, .found .ph { width: 44px; height: 56px; border-radius: 10px; background: #e8eaed; object-fit: cover; flex-shrink: 0; }
+  .found b { display: block; font-size: 17px; }
+  .found small { color: var(--muted); font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="pad" id="v-wait"><p class="muted" aria-live="polite">Opening the counter…</p></div>
+
+  <!-- F12: join -->
+  <div class="pad hide" id="v-join">
+    <div class="kick">VELOXO · COUNTER</div>
+    <h1 id="j-counter"></h1>
+    <p class="muted" id="j-line"></p>
+    <div class="card">
+      <label for="pin">PIN from the organiser</label>
+      <input id="pin" inputmode="numeric" autocomplete="one-time-code" maxlength="4" pattern="[0-9]*" aria-describedby="j-err">
+      <label for="vol">Your name</label>
+      <input id="vol" autocomplete="name" maxlength="80">
+      <p class="small muted">The organiser sees who scanned each card.</p>
+      <p class="err" id="j-err" role="alert"></p>
+      <button class="btn" id="j-go" type="button">Start scanning</button>
+    </div>
+    <p class="note">Your phone will ask to use the camera. Tap <b>Allow</b>. Keep the phone on mobile data or Wi-Fi.</p>
+  </div>
+
+  <!-- F14: scan -->
+  <div class="hide" id="v-scan">
+    <div class="bar">
+      <div><div class="t" id="s-title"></div><div class="s" id="s-sub"></div></div>
+      <span class="online" id="s-online"><i></i><span>Online</span></span>
+    </div>
+    <div class="cam"><video id="video" playsinline muted></video><div class="frame"></div><div class="msg hide" id="cam-msg"></div></div>
+    <p class="hint" id="s-hint">Point at the QR on the back of the ID card</p>
+    <div class="counts" id="s-counts"></div>
+    <div class="row-btns"><button class="btn ghost" type="button" id="s-type">Type card number</button></div>
+  </div>
+
+  <!-- F14a: find -->
+  <div class="pad hide" id="v-find">
+    <h2>Find a person</h2>
+    <p class="muted">Card damaged or the camera not working</p>
+    <input id="f-q" placeholder="Card number, or the person’s name" autocomplete="off" aria-label="Card number or name">
+    <div id="f-list"></div>
+    <p class="small muted">Check the photo before you go on. Typed entries are marked for the organiser.</p>
+    <button class="btn ghost" type="button" id="f-back">Back to camera</button>
+  </div>
+
+  <!-- results -->
+  <div class="res hide" id="v-res">
+    <div class="head"><span class="k" id="r-k"></span><h1 id="r-title"></h1><span id="r-sub"></span></div>
+    <div class="person hide" id="r-person"><div class="photo" id="r-photo"></div><div><b id="r-name"></b><div class="meta" id="r-meta"></div><span class="food hide" id="r-food"></span></div></div>
+    <div class="body" id="r-body"></div>
+    <div class="foot" id="r-foot"></div>
+  </div>
+</main>
+
+<script>
+(function () {
+  var ENDPOINT = 'https://xswtyoiocwafeekkznox.supabase.co/functions/v1/scan';
+  var JSQR = 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js';
+  var $ = function (id) { return document.getElementById(id); };
+  var CODE = (new URLSearchParams(location.search).get('c') || '').trim().toUpperCase();
+  var KEY = 'veloxo.scan.' + CODE;
+  var ROLE = { rider: 'Rider', team_manager: 'Team manager', coach: 'Coach', mechanic: 'Mechanic', official: 'Official', volunteer: 'Volunteer', other: 'Team staff' };
+  var token = null, info = null, about = null, busy = false, lastCode = '', lastAt = 0, timer = null, stream = null, detector = null, jsQRfn = null, wake = null;
+
+  function store(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
+  function read(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function call(body) {
+    return fetch(ENDPOINT, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (r) { online(true); return r.json(); }, function (e) { online(false); throw e; });
+  }
+  function online(on) {
+    var o = $('s-online'); o.classList.toggle('off', !on); o.querySelector('span').textContent = on ? 'Online' : 'Offline';
+  }
+  window.addEventListener('online', function () { online(true); });
+  window.addEventListener('offline', function () { online(false); });
+  function show(id) {
+    ['v-wait', 'v-join', 'v-scan', 'v-find', 'v-res'].forEach(function (v) { $(v).classList.toggle('hide', v !== id); });
+    document.body.classList.toggle('dark', id === 'v-scan');
+    document.querySelector('meta[name=theme-color]').content = id === 'v-scan' ? '#1a1d22' : '#f7f6fb';
+    window.scrollTo(0, 0);
+  }
+  function clock(t) {
+    if (!t) return '';
+    var d = typeof t === 'string' && t.length <= 8 ? null : new Date(t);
+    var h, m;
+    if (d) { var ist = new Date(d.getTime() + (330 + d.getTimezoneOffset()) * 60000); h = ist.getHours(); m = ist.getMinutes(); }
+    else { var p = t.split(':'); h = Number(p[0]); m = Number(p[1]); }
+    return (h % 12 || 12) + ':' + String(m).padStart(2, '0') + ' ' + (h < 12 ? 'AM' : 'PM');
+  }
+  function what(kind, checkpoint, number) {
+    if (kind === 'meal') return 'Meals';
+    if (kind === 'kit') return 'Kit desk';
+    if (kind === 'attendance') return checkpoint;
+    return 'Area ' + (number || '') + ' · ' + checkpoint;
+  }
+
+  // ───────── sounds and buzz ─────────
+  var actx = null;
+  function tone(ok) {
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      var o = actx.createOscillator(), g = actx.createGain();
+      o.frequency.value = ok ? 880 : 220; o.type = ok ? 'sine' : 'square';
+      g.gain.value = 0.08; o.connect(g); g.connect(actx.destination);
+      o.start(); o.stop(actx.currentTime + (ok ? 0.15 : 0.4));
+    } catch (e) {}
+    if (navigator.vibrate) navigator.vibrate(ok ? 60 : [120, 80, 120]);
+  }
+
+  // ───────── join ─────────
+  function joinView(msg) {
+    stopCam();
+    $('j-counter').textContent = about.counter;
+    $('j-line').textContent = about.event + ' · ' + what(about.kind, about.checkpoint, about.number);
+    $('vol').value = read('veloxo.scan.name') || about.volunteer || '';
+    $('j-err').textContent = msg || '';
+    $('pin').value = '';
+    show('v-join');
+  }
+  $('j-go').addEventListener('click', function () {
+    var pin = $('pin').value.replace(/\D/g, ''), vol = $('vol').value.trim();
+    if (pin.length !== 4) { $('j-err').textContent = 'Enter the 4-digit PIN.'; return; }
+    if (!vol) { $('j-err').textContent = 'Add your name.'; return; }
+    $('j-go').disabled = true; $('j-err').textContent = '';
+    // ask for the camera now, while the tap still counts as the user's
+    startCam();
+    call({ code: CODE, action: 'join', pin: pin, volunteer: vol }).then(function (r) {
+      $('j-go').disabled = false;
+      if (!r.ok) {
+        stopCam();
+        $('j-err').textContent = r.reason === 'wrong_pin' ? 'That PIN isn’t right. Check it with the organiser.'
+          : r.reason === 'locked' ? 'Too many wrong PINs. Try again at ' + clock(r.until) + '.'
+          : r.reason === 'not_today' ? 'This counter isn’t open today. Ask the organiser.'
+          : 'This counter was stopped by the organiser. Ask them for a new link.';
+        return;
+      }
+      token = r.token; store(KEY, token); store('veloxo.scan.name', vol);
+      scanView();
+    }, function () { $('j-go').disabled = false; stopCam(); $('j-err').textContent = 'No connection. Check mobile data or Wi-Fi and try again.'; });
+  });
+
+  // ───────── scanning ─────────
+  function header() {
+    return call({ token: token, action: 'info' }).then(function (r) {
+      if (!r.ok) { store(KEY, null); token = null; joinView('This counter was stopped or its day is over. Ask the organiser.'); return; }
+      info = r;
+      var day = r.day_no && r.day_no > 0 ? 'Day ' + r.day_no + ' · ' : '';
+      if (r.kind === 'meal') {
+        $('s-title').textContent = day + (r.meal ? r.meal.name : 'No meal now');
+        $('s-sub').textContent = (r.meal ? clock(r.meal.starts) + ' – ' + clock(r.meal.ends) : r.next ? r.next.name + ' opens at ' + clock(r.next.starts) : 'No more meals today') + ' · ' + (r.volunteer || r.counter);
+      } else {
+        $('s-title').textContent = what(r.kind, r.checkpoint, r.number);
+        $('s-sub').textContent = r.counter + ' · ' + (r.volunteer || '');
+      }
+      var c = r.counts || {}, box = $('s-counts'); box.innerHTML = '';
+      function cell(n, l) { var d = document.createElement('div'); var b = document.createElement('b'); b.textContent = n; var s = document.createElement('span'); s.textContent = l; d.appendChild(b); d.appendChild(s); box.appendChild(d); }
+      if (r.kind === 'meal' && r.meal) { cell(c.mine, 'You served'); cell(c.served + ' of ' + c.expected, 'All counters'); cell(c.veg, 'Veg'); cell(c.non_veg, 'Non-veg'); }
+      else if (r.kind === 'kit' || r.kind === 'attendance') { cell(c.mine || 0, r.kind === 'kit' ? 'You gave today' : 'You marked today'); cell((c.served || 0) + ' of ' + (c.expected || 0), 'All counters'); }
+      else if (r.kind === 'area') { cell(c.mine || 0, 'Let in today'); cell(c.refused || 0, 'Turned away'); }
+      box.classList.toggle('hide', !box.children.length);
+    }).catch(function () {});
+  }
+  function scanView() {
+    show('v-scan');
+    busy = false;
+    header();
+    startCam();
+    clearInterval(timer);
+    timer = setInterval(function () { if (!$('v-scan').classList.contains('hide')) header(); }, 20000);
+  }
+  function camMsg(t) { var m = $('cam-msg'); m.textContent = t || ''; m.classList.toggle('hide', !t); }
+  function startCam() {
+    if (stream) return;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { camMsg('This browser can’t use the camera. Use “Type card number”, or open the link in Chrome or Safari.'); return; }
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false }).then(function (s) {
+      stream = s; var v = $('video'); v.srcObject = s; v.play().catch(function () {}); camMsg('');
+      awake();
+      loop();
+    }, function () { camMsg('The camera is blocked. Allow it for this page in the browser’s settings, or use “Type card number”.'); });
+  }
+  function stopCam() {
+    if (stream) stream.getTracks().forEach(function (t) { t.stop(); });
+    stream = null;
+  }
+  function awake() {
+    if (!('wakeLock' in navigator)) return;
+    navigator.wakeLock.request('screen').then(function (w) { wake = w; }, function () {});
+  }
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible' && token && !$('v-scan').classList.contains('hide')) { awake(); header(); }
+  });
+  var canvas = document.createElement('canvas'), ctx = canvas.getContext('2d', { willReadFrequently: true });
+  function decode(v) {
+    if (detector) return detector.detect(v).then(function (c) { return c[0] ? c[0].rawValue : null; }, function () { return null; });
+    if (!jsQRfn) return Promise.resolve(null);
+    var w = Math.min(640, v.videoWidth), h = Math.round(v.videoHeight * (w / v.videoWidth));
+    if (!w || !h) return Promise.resolve(null);
+    canvas.width = w; canvas.height = h; ctx.drawImage(v, 0, 0, w, h);
+    var r = jsQRfn(ctx.getImageData(0, 0, w, h).data, w, h, { inversionAttempts: 'dontInvert' });
+    return Promise.resolve(r ? r.data : null);
+  }
+  function loop() {
+    if (!stream) return;
+    var v = $('video');
+    var go = (!busy && v.readyState >= 2 && !$('v-scan').classList.contains('hide')) ? decode(v) : Promise.resolve(null);
+    go.then(function (text) {
+      if (text && !busy) {
+        var now = Date.now();
+        if (text !== lastCode || now - lastAt > 3000) { lastCode = text; lastAt = now; handle(text, false); }
+      }
+      setTimeout(loop, detector ? 150 : 250);
+    });
+  }
+  function readerReady() {
+    if ('BarcodeDetector' in window) {
+      return window.BarcodeDetector.getSupportedFormats().then(function (f) {
+        if (f.indexOf('qr_code') >= 0) { detector = new window.BarcodeDetector({ formats: ['qr_code'] }); return; }
+        return loadJsQR();
+      }, loadJsQR);
+    }
+    return loadJsQR();
+  }
+  function loadJsQR() {
+    return new Promise(function (ok) {
+      var s = document.createElement('script'); s.src = JSQR; s.async = true;
+      s.onload = function () { jsQRfn = window.jsQR; ok(); }; s.onerror = function () { camMsg('Couldn’t load the QR reader. Use “Type card number”.'); ok(); };
+      document.head.appendChild(s);
+    });
+  }
+
+  // ───────── a card ─────────
+  function handle(text, typed) {
+    busy = true;
+    // the kit desk always looks first, even before the header (info) has loaded: about knows the counter's kind too
+    var kit = (info ? info.kind : about && about.kind) === 'kit';
+    call({ token: token, action: kit ? 'look' : 'card', card: text, typed: typed }).then(function (r) { result(r, typed, text); }, function () {
+      tone(false);
+      res('warn', 'No connection', 'Can’t check this card right now', null, ['Move closer to Wi-Fi or switch on mobile data, then scan again.']);
+      foot([{ label: 'Next scan', go: next }]);
+    });
+  }
+  function next() { scanView(); }
+
+  function person(p) {
+    if (!p) { $('r-person').classList.add('hide'); return; }
+    $('r-person').classList.remove('hide');
+    var ph = $('r-photo'); ph.innerHTML = '';
+    if (p.photo) { var i = document.createElement('img'); i.src = p.photo; i.alt = 'Photo of ' + p.name; i.className = 'photo'; ph.replaceWith(i); i.id = 'r-photo'; }
+    else { var d = document.createElement('div'); d.className = 'photo'; d.id = 'r-photo'; d.textContent = 'No photo'; d.style.fontSize = '13px'; ph.replaceWith(d); }
+    $('r-name').textContent = p.name;
+    $('r-meta').textContent = [ROLE[p.role] || 'Staff', 'Card ' + p.card_no, p.team].filter(Boolean).join(' · ');
+    var f = $('r-food');
+    if (p.food && info && info.kind === 'meal') { f.className = 'food ' + (p.food === 'veg' ? 'veg' : 'nv'); f.textContent = p.food === 'veg' ? 'VEG' : 'NON-VEG'; }
+    else f.className = 'food hide';
+  }
+  function res(tone_, title, sub, p, lines) {
+    var v = $('v-res'); v.className = 'res ' + tone_;
+    $('r-k').textContent = info ? ((info.day_no > 0 ? 'Day ' + info.day_no + ' · ' : '') + (info.meal ? info.meal.name : what(info.kind, info.checkpoint, info.number)) + ' · ' + info.counter) : '';
+    $('r-title').textContent = title; $('r-sub').textContent = sub || '';
+    person(p);
+    var b = $('r-body'); b.innerHTML = '';
+    (lines || []).forEach(function (l) { var x = document.createElement('p'); x.className = 'muted'; x.textContent = l; b.appendChild(x); });
+    show('v-res');
+  }
+  function foot(btns) {
+    var f = $('r-foot'); f.innerHTML = '';
+    btns.forEach(function (b) {
+      var e = document.createElement('button'); e.type = 'button'; e.className = 'btn' + (b.ghost ? ' ghost' : ''); e.textContent = b.label;
+      e.addEventListener('click', b.go); f.appendChild(e);
+    });
+  }
+  var back = null;
+  function autoBack(sec) {
+    clearInterval(back);
+    var n = sec, line = document.createElement('p'); line.className = 'small muted'; $('r-body').appendChild(line);
+    var tick = function () { line.textContent = 'Back to the camera in ' + n + ' second' + (n === 1 ? '' : 's') + '.'; if (n-- <= 0) { clearInterval(back); next(); } };
+    tick(); back = setInterval(tick, 1000);
+  }
+  function result(r, typed, text) {
+    clearInterval(back);
+    var p = r.person, meal = r.meal || (info && info.meal ? info.meal.name : 'meal');
+    var lower = String(meal).toLowerCase();
+    if (r.result === 'session_over') { store(KEY, null); token = null; return joinView('This counter was stopped or its day is over. Ask the organiser for a new link.'); }
+    if (r.result === 'slow_down') { tone(false); res('warn', 'Too many scans', 'Wait a moment', null, ['This counter scanned over 90 cards in a minute. Scan the next card in a few seconds.']); foot([{ label: 'Next scan', go: next }]); return; }
+    if (r.result === 'unknown') { tone(false); res('bad', 'Card not on the list', r.reason === 'not_a_card' ? 'This QR isn’t a Veloxo ID card' : 'This QR isn’t for this event', null, ['Don’t serve. Send them to the help desk to check their name.']); foot([{ label: 'Next scan', go: next }]); return; }
+    if (r.result === 'served') {
+      tone(true);
+      res('good', 'Serve ' + lower, 'Marked at ' + clock(new Date().toISOString()), p, ['Check the photo matches the person.' + (typed ? ' Typed in: marked for the organiser.' : '')]);
+      foot([{ label: 'Next scan', go: next }, { label: 'Undo', ghost: true, go: function () { undo(r.scan); } }]);
+      autoBack(4); return;
+    }
+    if (r.result === 'already') {
+      tone(false);
+      var kitDesk = info && info.kind !== 'meal';
+      res('bad', kitDesk ? (info.kind === 'kit' ? 'Kit already given' : 'Already marked') : 'Already had ' + lower, (r.at ? (kitDesk ? 'Given' : 'Collected') + ' at ' + clock(r.at) : '') + (r.counter ? ' · ' + r.counter : ''), p,
+        [kitDesk ? 'Each person collects their kit once.' : 'Don’t serve again. Each card gets one ' + lower + '. If this is a different person, the card may have been shared: check the photo.']);
+      foot([{ label: 'Next scan', go: next }]); return;
+    }
+    if (r.result === 'not_open') {
+      tone(false);
+      res('warn', r.next ? r.next.name + ' hasn’t started' : 'No meal now', r.next ? 'Opens at ' + clock(r.next.starts) : 'No more meals today', p, ['Ask them to come back. Only the organiser can change meal times.']);
+      foot([{ label: 'Next scan', go: next }]); return;
+    }
+    if (r.result === 'not_allowed' && info && info.kind === 'meal') {
+      tone(false); res('warn', 'Not on this meal', (r.meal || 'This meal') + ' is for a different group', p, ['Ask them to check the meal times for their role.']);
+      foot([{ label: 'Next scan', go: next }]); return;
+    }
+    if (r.result === 'allowed') {
+      tone(true); res('good', 'Allowed in', (r.area || '') + ' · ' + clock(new Date().toISOString()), p, ['Check the photo matches the person.' + (r.entries_today > 1 ? ' In ' + r.entries_today + ' times today.' : '')]);
+      foot([{ label: 'Next scan', go: next }]); autoBack(2); return;
+    }
+    if (r.result === 'not_allowed') {
+      tone(false); res('bad', 'Not allowed here', (p ? p.name.split(' ')[0] + ' is ' + (ROLE[p.role] || 'staff').toLowerCase() : '') + ' · ' + clock(new Date().toISOString()), p, ['Point them to the right area. Every refusal is logged for the organiser.']);
+      foot([{ label: 'Next scan', go: next }]); return;
+    }
+    if (r.result === 'given' || r.result === 'present') {
+      tone(true); res('good', r.result === 'given' ? 'Kit given' : 'Marked present', clock(new Date().toISOString()), p, []);
+      foot([{ label: 'Next scan', go: next }, { label: 'Undo', ghost: true, go: function () { undo(r.scan); } }]); autoBack(3); return;
+    }
+    if (r.result === 'ready') { // kit desk: look first, then Given
+      tone(true);
+      res('kit', 'Hand over card + kit', 'Not collected yet', p, []);
+      var b = $('r-body');
+      [['ID card ' + p.card_no, true], [p.tshirt ? 'T-shirt ' + p.tshirt : 'T-shirt (no size chosen)', true], ['Kit bag', true]].forEach(function (x) {
+        var l = document.createElement('label'); l.className = 'check'; var c = document.createElement('input'); c.type = 'checkbox'; c.checked = x[1];
+        l.appendChild(c); l.appendChild(document.createTextNode(x[0])); b.appendChild(l);
+      });
+      var n = document.createElement('p'); n.className = 'small muted'; n.textContent = 'Check the photo, then hand over everything and tap Given.'; b.appendChild(n);
+      foot([{ label: 'Given', go: function () { give(typed ? p.id : text, typed); } }, { label: 'Not now', ghost: true, go: next }]);
+      return;
+    }
+    tone(false); res('warn', 'Something went wrong', 'Try the card again', null, []); foot([{ label: 'Next scan', go: next }]);
+  }
+  function give(card, typed) {
+    var btn = $('r-foot').querySelector('button'); if (btn) btn.disabled = true;
+    call({ token: token, action: 'card', card: card, typed: typed }).then(function (r) { result(r, typed, card); }, function () {
+      if (btn) btn.disabled = false; tone(false);
+    });
+  }
+  function undo(scan) {
+    clearInterval(back);
+    call({ token: token, action: 'undo', scan: scan }).then(function (r) {
+      res(r.ok ? 'warn' : 'bad', r.ok ? 'Undone' : 'Couldn’t undo', r.ok ? 'Nothing was recorded for this card' : 'Undo works for 30 seconds', null, []);
+      foot([{ label: 'Next scan', go: next }]);
+    }, function () { tone(false); });
+  }
+
+  // ───────── type a number ─────────
+  var findTimer = null;
+  $('s-type').addEventListener('click', function () { busy = true; $('f-q').value = ''; $('f-list').innerHTML = ''; show('v-find'); $('f-q').focus(); });
+  $('f-back').addEventListener('click', next);
+  $('f-q').addEventListener('input', function () {
+    clearTimeout(findTimer);
+    var q = $('f-q').value.trim();
+    if (q.length < 2) { $('f-list').innerHTML = ''; return; }
+    findTimer = setTimeout(function () {
+      call({ token: token, action: 'find', q: q }).then(function (r) {
+        var box = $('f-list'); box.innerHTML = '';
+        (r.people || []).forEach(function (p) {
+          var b = document.createElement('button'); b.type = 'button'; b.className = 'found';
+          var im = document.createElement(p.photo ? 'img' : 'span'); if (p.photo) { im.src = p.photo; im.alt = ''; } else im.className = 'ph'; b.appendChild(im);
+          var t = document.createElement('span'); var n = document.createElement('b'); n.textContent = p.name + ' · ' + p.card_no;
+          var s = document.createElement('small'); s.textContent = [ROLE[p.role], p.team, p.food === 'veg' ? 'Veg' : p.food === 'non_veg' ? 'Non-veg' : null].filter(Boolean).join(' · ');
+          t.appendChild(n); t.appendChild(s); b.appendChild(t);
+          b.addEventListener('click', function () { handle(p.id, true); });
+          box.appendChild(b);
+        });
+        if (!box.children.length) { var e = document.createElement('p'); e.className = 'muted'; e.textContent = 'No one found.'; box.appendChild(e); }
+      }, function () {});
+    }, 300);
+  });
+
+  // ───────── start ─────────
+  if (!/^[A-HJ-NP-Z2-9]{8}$/.test(CODE)) {
+    $('v-wait').innerHTML = '<h2>This link isn’t complete</h2><p class="muted">Open the whole counter link the organiser sent you.</p>';
+    return;
+  }
+  readerReady();
+  call({ code: CODE, action: 'about' }).then(function (a) {
+    if (!a.found) { $('v-wait').innerHTML = '<h2>This link doesn’t work</h2><p class="muted">Check you have the whole link, or ask the organiser for a new one.</p>'; return; }
+    about = a;
+    if (a.stopped) { joinView('This counter was stopped by the organiser. Ask them for a new link.'); $('j-go').disabled = true; return; }
+    token = read(KEY);
+    if (token) {
+      header().then(function () { if (token) scanView(); });
+    } else joinView(a.today ? '' : 'This counter isn’t open today.');
+  }, function () { $('v-wait').innerHTML = '<h2>No connection</h2><p class="muted">Switch on mobile data or Wi-Fi, then open the link again.</p>'; });
+})();
+</script>
+</body>
+</html>

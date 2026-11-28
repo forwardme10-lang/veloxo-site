@@ -1,0 +1,580 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Team · Veloxo</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Add your team for the event: photo, food and T-shirt size for each ID card.">
+<link rel="icon" href="../assets/app-icon-512.png">
+<meta name="theme-color" content="#f7f6fb">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap">
+<style>
+  /* veloxo.in/t/<code> (team manager) and veloxo.in/t/<join code>/join (team member): Meals, kit and ID cards, M3.
+     Spec: prototype "Meals, kit and ID cards" F03, F03a, F03b, F03d, F03e. Decisions 8 + 9: no SMS code, the manager
+     approves each member and confirms a parent agreed for under 18s. */
+  :root { --ink: #1f2226; --muted: #5f6b7a; --accent: #5b21b6; --accent-dk: #3b1576; --soft: #f5f3ff; --line: #e3e7ec; --bg: #f7f6fb;
+          --green: #15803d; --green-bg: #dcfce7; --amber: #92400e; --amber-bg: #fef3c7; --red: #b91c1c; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; background: var(--bg); font-family: Outfit, system-ui, sans-serif; color: var(--ink); }
+  main { max-width: 480px; margin: 0 auto; padding: 16px 16px 48px; display: flex; flex-direction: column; gap: 14px; }
+  .top { display: flex; align-items: center; justify-content: space-between; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; text-decoration: none; color: var(--ink); }
+  .brand img { width: 30px; height: 30px; border-radius: 9px; }
+  .card { background: #fff; border-radius: 20px; padding: 18px 16px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 6px 20px rgba(40,20,90,.06); }
+  .hero { background: linear-gradient(160deg, #1a0a3b, #5b21b6); color: #fff; }
+  .hero .kick { font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; opacity: .8; }
+  .hero h1 { font-size: 27px; line-height: 1.15; margin: 0; }
+  .hero p { color: rgba(255,255,255,.88); }
+  .hero a { color: #fff; font-weight: 700; }
+  h2 { font-size: 13px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 6px 4px 0; }
+  h3 { font-size: 19px; margin: 0; }
+  p { margin: 0; font-size: 16px; line-height: 1.5; color: #374151; }
+  .small { font-size: 14px; color: var(--muted); line-height: 1.5; }
+  .center { text-align: center; }
+  .back { display: inline-flex; align-items: center; gap: 4px; font: 700 16px Outfit, system-ui, sans-serif; color: var(--accent); background: none; border: 0; padding: 0; min-height: 44px; cursor: pointer; }
+    .lbl { font-size: 14px; font-weight: 600; color: #3a414b; display: block; margin-bottom: 6px; }
+  input[type=text], input[type=tel], input[type=date] { width: 100%; min-height: 52px; border: 1.5px solid var(--line); border-radius: 14px; padding: 0 14px; font: 500 17px Outfit, system-ui, sans-serif; color: var(--ink); background: #fbfaff; }
+  input:focus { outline: none; border-color: var(--accent); background: #fff; }
+  .bad input { border-color: var(--red); }
+  .tel { display: flex; align-items: center; border: 1.5px solid var(--line); border-radius: 14px; background: #fbfaff; }
+  .tel span { padding: 0 4px 0 14px; font-size: 17px; color: var(--muted); }
+  .tel input { border: 0; background: transparent; min-height: 50px; padding-left: 6px; }
+  .bad .tel { border-color: var(--red); }
+  .err { color: var(--red); font-size: 14px; margin-top: 6px; display: none; }
+  .bad .err { display: block; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1.5px solid var(--line); background: #fff; font: 600 16px Outfit, system-ui, sans-serif; color: var(--ink); cursor: pointer; }
+  .chip[aria-pressed="true"] { background: var(--soft); border-color: var(--accent); color: var(--accent); }
+  .bad .chip { border-color: #fca5a5; }
+  .photo { display: flex; align-items: center; gap: 14px; }
+  .face { width: 76px; height: 92px; border-radius: 14px; background: var(--soft); border: 1.5px dashed #c4b5fd; display: grid; place-items: center; overflow: hidden; flex-shrink: 0; color: var(--accent); font-size: 13px; font-weight: 700; text-align: center; }
+  .face img { width: 100%; height: 100%; object-fit: cover; }
+  .btn { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 56px; border-radius: 999px; background: var(--accent); color: #fff; font: 700 17px Outfit, system-ui, sans-serif; border: 0; cursor: pointer; text-decoration: none; }
+  .btn.ghost { background: #fff; color: var(--ink); border: 1.5px solid #d9dde3; }
+  .btn.sm { min-height: 44px; width: auto; padding: 0 18px; font-size: 15px; }
+  .btn:disabled { opacity: .55; cursor: default; }
+  .link { background: none; border: 0; padding: 0; font: 700 16px Outfit, system-ui, sans-serif; color: var(--accent); cursor: pointer; min-height: 44px; }
+  .link.red { color: var(--red); }
+  .tick { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: 14px; background: var(--amber-bg); }
+  .tick input { width: 22px; height: 22px; margin-top: 2px; accent-color: var(--accent); flex-shrink: 0; }
+  .tick span { font-size: 15px; line-height: 1.45; color: #4a3008; }
+  .note { background: var(--soft); border-radius: 14px; padding: 12px 14px; font-size: 15px; color: var(--accent-dk); line-height: 1.45; }
+  .row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid #eef0f3; width: 100%; background: none; border-left: 0; border-right: 0; border-top: 0; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+  .row:last-child { border-bottom: 0; }
+  .row .av { width: 40px; height: 48px; border-radius: 10px; background: var(--soft); overflow: hidden; flex-shrink: 0; display: grid; place-items: center; color: var(--accent); font-weight: 800; font-size: 14px; }
+  .row .av img { width: 100%; height: 100%; object-fit: cover; }
+  .row b { display: block; font-size: 16px; }
+  .row small { display: block; font-size: 14px; color: var(--muted); margin-top: 1px; }
+  .row .grow { flex: 1; min-width: 0; }
+  .tag { font-size: 13px; font-weight: 700; padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
+  .tag.ok { background: var(--green-bg); color: var(--green); }
+  .tag.am { background: var(--amber-bg); color: var(--amber); }
+  .tag.pu { background: var(--soft); color: var(--accent); }
+  .linkbox { border: 1.5px solid var(--line); border-radius: 14px; padding: 12px 14px; font-size: 16px; font-weight: 600; color: var(--accent); word-break: break-all; }
+  .two { display: flex; gap: 10px; }
+  .two > * { flex: 1; }
+  .switch { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; }
+  .switch input { appearance: none; -webkit-appearance: none; width: 52px; height: 32px; border-radius: 16px; background: #d9dde3; position: relative; flex-shrink: 0; cursor: pointer; margin: 0; transition: background .15s; }
+  .switch input::after { content: ''; position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: left .15s; }
+  .switch input:checked { background: var(--accent); }
+  .switch input:checked::after { left: 23px; }
+  .switch input:focus-visible { outline: 3px solid #c4b5fd; outline-offset: 2px; }
+  .steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+  .steps li { display: flex; gap: 10px; font-size: 16px; line-height: 1.4; }
+  .steps .n { width: 26px; height: 26px; border-radius: 50%; background: var(--soft); color: var(--accent); font-weight: 800; font-size: 13px; display: grid; place-items: center; flex-shrink: 0; }
+  .msg { text-align: center; padding: 28px 18px; }
+  .spin { width: 26px; height: 26px; margin: 0 auto; border: 3px solid var(--soft); border-top-color: var(--accent); border-radius: 50%; animation: s .9s linear infinite; }
+  @keyframes s { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .spin { animation: none; } }
+  .toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: #1f2226; color: #fff; border-radius: 999px; padding: 12px 20px; font-size: 15px; font-weight: 600; max-width: 90vw; }
+  .hide { display: none !important; }
+  .field { display: flex; flex-direction: column; }
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><a class="brand" href="../index.html"><img src="../assets/app-icon-512.png" alt="" width="30" height="30">Veloxo</a></div>
+  <div class="card msg" id="wait" aria-live="polite"><div class="spin"></div><p>Loading your team…</p></div>
+
+  <!-- Manager: the team page (F03) -->
+  <section id="m-home" class="hide" style="display:flex;flex-direction:column;gap:14px">
+    <div class="card hero">
+      <div class="kick" id="m-event"></div>
+      <h1 id="m-team"></h1>
+      <p id="m-line"></p>
+    </div>
+    <div class="card hide" id="m-closed-card">
+      <h3>Changes are closed</h3>
+      <p>The ID cards are being printed. Ask the organiser for any change.</p>
+    </div>
+    <button type="button" class="card row" id="m-joincard" style="padding:16px;flex-direction:row;border:0">
+      <span class="grow"><b>Ask your team to join</b><small>Share one link. Each member adds their own details.</small></span>
+      <span class="tag pu hide" id="m-waiting"></span>
+    </button>
+    <h2 id="m-or">Or add a person yourself</h2>
+    <div id="slot-home"></div>
+    <p class="small center" id="m-until"></p>
+  </section>
+
+  <!-- Manager: team list (F03e) -->
+  <section id="m-list" class="hide" style="display:flex;flex-direction:column;gap:14px">
+    <button type="button" class="back" data-go="home">‹ <span class="t-team"></span></button>
+    <div class="card">
+      <h3 id="l-title"></h3>
+      <p class="small" id="l-sum"></p>
+      <div id="l-rows"></div>
+    </div>
+    <p class="small center" id="l-help"></p>
+    <button type="button" class="btn" id="l-add">Add a person</button>
+  </section>
+
+  <!-- Manager: join link + approvals (F03a) -->
+  <section id="m-join" class="hide" style="display:flex;flex-direction:column;gap:14px">
+    <button type="button" class="back" data-go="home">‹ <span class="t-team"></span></button>
+    <div class="card">
+      <h3>Ask your team to join</h3>
+      <p>Share this in your team’s WhatsApp group. Each person adds their own details. You approve them.</p>
+      <div class="lbl" id="j-label"></div>
+      <div class="linkbox" id="j-link"></div>
+      <a class="btn" id="j-wa" target="_blank" rel="noopener">Share on WhatsApp</a><button type="button" class="btn ghost" id="j-copy">Copy link</button>
+      <label class="switch"><span><b style="font-size:16px">Approve everyone automatically</b><br><span class="small">Under 18s still wait for you.</span></span><input type="checkbox" id="j-auto" role="switch"></label>
+    </div>
+    <div class="card" id="j-wait-card">
+      <h3 id="j-wait-title"></h3><button type="button" class="link" id="j-all" style="align-self:flex-start">Approve everyone waiting</button>
+      <div id="j-rows"></div>
+      <p class="small">Approved people go on the team list and get an ID card.</p>
+    </div>
+  </section>
+
+  <!-- Manager: change one person -->
+  <section id="m-edit" class="hide" style="display:flex;flex-direction:column;gap:14px">
+    <button type="button" class="back" data-go="list">‹ Your team</button>
+    <div id="slot-edit"></div>
+  </section>
+
+  <!-- Member: join form (F03b) -->
+  <section id="j-home" class="hide" style="display:flex;flex-direction:column;gap:14px">
+    <div class="card hero">
+      <div class="kick" id="jh-event"></div>
+      <h1 id="jh-team"></h1>
+      <p id="jh-line"></p>
+    </div>
+    <div id="slot-join"></div>
+    <p class="small center" id="jh-privacy"></p>
+  </section>
+
+  <!-- Member: done (F03d) -->
+  <section id="j-done" class="hide" style="display:flex;flex-direction:column;gap:14px">
+    <div class="card hero">
+      <div class="kick">Veloxo</div>
+      <h1 id="d-title"></h1>
+      <p id="d-line"></p>
+    </div>
+    <div class="card">
+      <div class="row" style="cursor:default"><span class="av" id="d-av"></span><span class="grow"><b id="d-name"></b><small id="d-sub"></small></span></div>
+      <span class="tag" id="d-tag" style="align-self:flex-start"></span>
+      <ol class="steps" id="d-steps"></ol>
+    </div>
+    <p class="small center" id="d-change"></p>
+    <div class="card">
+      <p><b>Training for the event?</b> Veloxo builds a free plan for it and sends each ride to your Garmin or Wahoo.</p>
+      <a class="btn ghost" href="../join.html">Get Veloxo</a>
+    </div>
+  </section>
+
+  <!-- The person form: moved into whichever slot needs it -->
+  <form id="pf" class="card" novalidate>
+    <h3 id="pf-title" class="hide"></h3>
+    <div class="photo">
+      <div class="face" id="pf-face">Photo</div>
+      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:2px">
+        <button type="button" class="link" id="pf-pick">Add a photo</button>
+        <span class="small" id="pf-photo-note">It’s printed on the ID card. A clear face, no cap or dark glasses.</span>
+      </div>
+      <input type="file" id="pf-file" accept="image/*" class="hide">
+    </div>
+    <div class="field" id="f-name"><label class="lbl" for="pf-name" id="pf-name-lbl">Full name (as on the card)</label><input type="text" id="pf-name" autocomplete="name" maxlength="80"><p class="err"></p></div>
+    <div class="field" id="f-role"><span class="lbl" id="pf-role-lbl">Role</span><div class="chips" id="pf-roles" role="group" aria-labelledby="pf-role-lbl"></div><p class="err"></p></div>
+    <div class="field" id="f-dob"><label class="lbl" for="pf-dob">Date of birth</label><input type="date" id="pf-dob" min="1921-01-01"><p class="err"></p></div>
+    <div class="field" id="f-mobile"><label class="lbl" for="pf-mobile" id="pf-mobile-lbl">Mobile</label><div class="tel"><span>+91</span><input type="tel" id="pf-mobile" inputmode="numeric" autocomplete="tel-national" maxlength="11" placeholder="98400 12345"></div><p class="err"></p></div>
+    <div class="field" id="f-food"><span class="lbl" id="pf-food-lbl">Food</span><div class="chips" id="pf-foods" role="group" aria-labelledby="pf-food-lbl"></div><p class="err"></p></div>
+    <div class="field" id="f-tshirt"><span class="lbl" id="pf-tshirt-lbl">T-shirt</span><div class="chips" id="pf-sizes" role="group" aria-labelledby="pf-tshirt-lbl"></div><p class="err"></p></div>
+    <div class="field hide" id="f-consent"><label class="tick"><input type="checkbox" id="pf-consent"><span id="pf-consent-text"></span></label><p class="err"></p></div>
+    <p class="note hide" id="pf-minor"></p>
+    <p class="err" id="pf-err" style="display:none" role="alert"></p>
+    <button type="submit" class="btn" id="pf-save"></button>
+    <button type="button" class="link red hide" id="pf-remove">Remove from the team</button>
+  </form>
+</main>
+<div class="toast hide" id="toast" role="status"></div>
+
+<script>
+(function () {
+  var ENDPOINT = 'https://xswtyoiocwafeekkznox.supabase.co/functions/v1/team-portal';
+  var SITE = 'https://veloxo.in';
+  var $ = function (id) { return document.getElementById(id); };
+  var q = new URLSearchParams(location.search);
+  var T = (q.get('c') || '').trim().toUpperCase();
+  var J = (q.get('j') || '').trim().toUpperCase();
+  var ROLES = { rider: 'Rider', team_manager: 'Team manager', coach: 'Coach', mechanic: 'Mechanic', official: 'Official', other: 'Other staff' };
+  var JOIN_ROLES = ['rider', 'coach', 'mechanic', 'other'];
+  var SIZES = ['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL'];
+  var FOOD = { veg: 'Veg', non_veg: 'Non-veg' };
+  var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  var D = null;            // manager: team_portal reply; member: join info
+  var edit = null;         // person being changed (manager)
+  var pick = { role: 'rider', food: null, tshirt: null };
+  var photo = null;        // { blob, url } chosen in the form
+
+  function day(s) { if (!s) return ''; var p = s.split('-'); return Number(p[2]) + ' ' + MON[Number(p[1]) - 1]; }
+  function today() { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date()); }
+  function ageOn(dob, on) { var a = dob.split('-').map(Number), b = on.split('-').map(Number); return b[0] - a[0] - ((b[1] < a[1] || (b[1] === a[1] && b[2] < a[2])) ? 1 : 0); }
+  function minor(dob) { return !!dob && /^\d{4}-\d{2}-\d{2}$/.test(dob) && ageOn(dob, (D.event && D.event.from) || today()) < 18; }
+  function initials(n) { return n.trim().split(/\s+/).slice(0, 2).map(function (w) { return w[0] || ''; }).join('').toUpperCase(); }
+  function first(n) { return (n || '').trim().split(/\s+/)[0] || ''; }
+  function toast(t) { var el = $('toast'); el.textContent = t; el.classList.remove('hide'); clearTimeout(toast.t); toast.t = setTimeout(function () { el.classList.add('hide'); }, 2600); }
+  function fail(title, line) {
+    $('wait').innerHTML = '';
+    var h = document.createElement('h3'); h.textContent = title;
+    var p = document.createElement('p'); p.textContent = line; p.style.marginTop = '8px';
+    $('wait').appendChild(h); $('wait').appendChild(p);
+    $('wait').classList.remove('hide');
+  }
+  function call(body) {
+    return fetch(ENDPOINT, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().catch(function () { return { error: 'server_error' }; }); });
+  }
+  function show(id) {
+    ['wait', 'm-home', 'm-list', 'm-join', 'm-edit', 'j-home', 'j-done'].forEach(function (s) { $(s).classList.toggle('hide', s !== id); });
+    window.scrollTo(0, 0);
+  }
+  document.querySelectorAll('[data-go]').forEach(function (b) {
+    b.addEventListener('click', function () { var g = b.getAttribute('data-go'); if (g === 'home') mHome(); else mList(); });
+  });
+
+  // ───────── chips ─────────
+  function chips(box, list, labels, key) {
+    box.innerHTML = '';
+    list.forEach(function (v) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'chip'; b.textContent = labels ? labels[v] : v;
+      b.setAttribute('aria-pressed', String(pick[key] === v));
+      b.addEventListener('click', function () { pick[key] = v; chips(box, list, labels, key); clearErr(key); if (key === 'role') minorUi(); });
+      box.appendChild(b);
+    });
+  }
+
+  // ───────── photo: shrink in the browser (max 900 px), JPEG ─────────
+  $('pf-pick').addEventListener('click', function () { $('pf-file').click(); });
+  $('pf-file').addEventListener('change', function () {
+    var f = $('pf-file').files && $('pf-file').files[0];
+    if (!f) return;
+    var img = new Image();
+    var u = URL.createObjectURL(f);
+    img.onload = function () {
+      var s = Math.min(1, 900 / Math.max(img.width, img.height));
+      var c = document.createElement('canvas'); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(u);
+      c.toBlob(function (blob) {
+        if (!blob) return toast('That photo couldn’t be read. Try another one.');
+        photo = { blob: blob, url: URL.createObjectURL(blob) };
+        face(photo.url);
+        $('pf-pick').textContent = 'Change photo';
+      }, 'image/jpeg', 0.85);
+    };
+    img.onerror = function () { URL.revokeObjectURL(u); toast('That photo couldn’t be read. Try another one.'); };
+    img.src = u;
+  });
+  function face(url) {
+    var el = $('pf-face'); el.innerHTML = '';
+    if (url) { var i = document.createElement('img'); i.src = url; i.alt = 'Photo'; el.appendChild(i); } else el.textContent = 'Photo';
+  }
+  function upload(target, blob) {
+    return fetch(target, { method: 'PUT', headers: { 'content-type': 'image/jpeg', 'x-upsert': 'false' }, body: blob })
+      .then(function (r) { if (!r.ok) throw new Error('upload'); });
+  }
+
+  // ───────── the form ─────────
+  var member = !!J;
+  function errBox(k) { return $('f-' + k); }
+  function clearErr(k) { var b = errBox(k); if (b) b.classList.remove('bad'); }
+  function setErrs(errs) {
+    ['name', 'role', 'dob', 'mobile', 'food', 'tshirt', 'consent'].forEach(function (k) {
+      var b = errBox(k); if (!b) return;
+      var m = errs[k]; b.classList.toggle('bad', !!m); b.querySelector('.err').textContent = m || '';
+    });
+    var firstBad = document.querySelector('#pf .bad');
+    if (firstBad) firstBad.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }
+  function formErr(t) { var e = $('pf-err'); e.textContent = t || ''; e.style.display = t ? 'block' : 'none'; }
+  ['name', 'dob', 'mobile'].forEach(function (k) { $('pf-' + k).addEventListener('input', function () { clearErr(k); if (k === 'dob') minorUi(); }); });
+  $('pf-consent').addEventListener('change', function () { clearErr('consent'); });
+
+  function minorUi() {
+    var m = minor($('pf-dob').value);
+    $('f-consent').classList.toggle('hide', member || !m);
+    $('pf-minor').classList.toggle('hide', !member || !m);
+  }
+
+  function fillForm(p, opts) {
+    edit = p || null;
+    photo = null;
+    pick = { role: p ? p.role : 'rider', food: p ? p.food : null, tshirt: p ? p.tshirt : null };
+    $('pf-name').value = p ? p.name : '';
+    $('pf-dob').value = p && p.dob ? p.dob : '';
+    $('pf-dob').max = today();
+    $('pf-mobile').value = p && p.mobile ? p.mobile.replace(/^\+91/, '').replace(/^(\d{5})(\d+)$/, '$1 $2') : '';
+    $('pf-consent').checked = !!(p && p.consent);
+    var url = p && D.photos ? D.photos[p.id] : null;
+    face(url || null);
+    $('pf-pick').textContent = url ? 'Change photo' : 'Add a photo';
+    chips($('pf-roles'), member ? JOIN_ROLES : Object.keys(ROLES), ROLES, 'role');
+    chips($('pf-foods'), ['veg', 'non_veg'], FOOD, 'food');
+    chips($('pf-sizes'), SIZES, null, 'tshirt');
+    $('f-food').classList.toggle('hide', !opts.meals);
+    $('f-tshirt').classList.toggle('hide', !opts.kit);
+    $('pf-title').textContent = opts.title || '';
+    $('pf-title').classList.toggle('hide', !opts.title);
+    $('pf-save').textContent = opts.save;
+    $('pf-remove').classList.toggle('hide', !p);
+    $('pf-consent-text').textContent = 'Under 18: a parent or guardian agreed to this. Your name is recorded with it.';
+    $('pf-minor').textContent = 'Under 18: ' + (D.manager || 'your team manager') + ' confirms that a parent or guardian agreed.';
+    $('pf-name-lbl').textContent = member ? 'Your full name (as on the card)' : 'Full name (as on the card)';
+    $('pf-role-lbl').textContent = member ? 'You are a' : 'Role';
+    $('pf-mobile-lbl').textContent = member ? 'Your mobile' : 'Mobile · optional';
+    setErrs({}); formErr('');
+    minorUi();
+  }
+  function person() {
+    return { id: edit ? edit.id : null, name: $('pf-name').value, role: pick.role, dob: $('pf-dob').value, mobile: $('pf-mobile').value,
+             food: pick.food, tshirt: pick.tshirt, consent: $('pf-consent').checked };
+  }
+
+  $('pf').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var p = person();
+    var errs = {};
+    if (!member && minor(p.dob) && !p.consent) errs.consent = 'Tick this to add someone under 18.';
+    if (Object.keys(errs).length) return setErrs(errs);
+    var btn = $('pf-save'); btn.disabled = true; formErr('');
+    var body = member ? { j: J, action: 'join', person: p, photo: !!photo } : { t: T, action: 'save', person: p };
+    call(body).then(function (r) {
+      if (r.errors) { btn.disabled = false; return setErrs(r.errors); }
+      if (r.error) { btn.disabled = false; return formErr(r.message || 'Something went wrong. Try again.'); }
+      var id = member ? r.id : r.id;
+      var after = function () {
+        btn.disabled = false;
+        if (member) return done(p, r.status);
+        toast(edit ? 'Saved' : first(p.name) + ' is on the ' + D.team.name + ' team');
+        load(edit ? 'list' : 'home');
+      };
+      if (!photo) return after();
+      var ph = photo.blob;
+      var step = member
+        ? (r.upload_url ? upload(r.upload_url, ph).then(function () { return call({ j: J, action: 'join_photo', person: id, path: r.path }); }) : Promise.reject())
+        : call({ t: T, action: 'photo', person: id }).then(function (u) {
+            if (!u.upload_url) throw new Error('no url');
+            return upload(u.upload_url, ph).then(function () { return call({ t: T, action: 'photo_done', person: id, path: u.path }); });
+          });
+      step.then(function (x) { if (x && x.error) throw new Error('photo'); after(); })
+          .catch(function () { toast('Saved, but the photo didn’t upload. ' + (member ? 'Send it to your manager.' : 'Try adding it again.')); after(); });
+    }).catch(function () { btn.disabled = false; formErr('Couldn’t reach Veloxo. Check your internet and try again.'); });
+  });
+
+  $('pf-remove').addEventListener('click', function () {
+    if (!edit) return;
+    if (!confirm('Remove ' + edit.name + ' from the team? They won’t get an ID card.')) return;
+    call({ t: T, action: 'review', person: edit.id, do: 'remove' }).then(function (r) {
+      if (r.error) return formErr(r.message || 'Something went wrong. Try again.');
+      toast(first(edit.name) + ' removed'); load('list');
+    });
+  });
+
+  // ───────── manager ─────────
+  function people() { return (D.people || []).filter(function (p) { return p.status !== 'removed'; }); }
+  function line(p) {
+    return [ROLES[p.role] || 'Person', p.food ? FOOD[p.food] : null, p.tshirt, p.minor ? 'under 18' : null].filter(Boolean).join(' · ');
+  }
+  function avatar(p) {
+    var a = document.createElement('span'); a.className = 'av';
+    var url = D.photos && D.photos[p.id];
+    if (url) { var i = document.createElement('img'); i.src = url; i.alt = ''; a.appendChild(i); } else a.textContent = initials(p.name);
+    return a;
+  }
+  function mHome() {
+    var list = people(), ok = list.filter(function (p) { return p.status === 'approved'; }), wait = list.length - ok.length;
+    $('m-event').textContent = D.event.title;
+    $('m-team').textContent = D.team.name + ' team';
+    $('m-line').innerHTML = '';
+    $('m-line').appendChild(document.createTextNode((D.team.manager ? D.team.manager + ', team manager · ' : '') + 'Added ' + ok.length + ' · '));
+    var see = document.createElement('a'); see.href = '#'; see.textContent = 'See the list';
+    see.addEventListener('click', function (e) { e.preventDefault(); mList(); });
+    $('m-line').appendChild(see);
+    $('m-waiting').textContent = wait + ' waiting';
+    $('m-waiting').classList.toggle('hide', !wait);
+    $('m-closed-card').classList.toggle('hide', D.open);
+    ['m-joincard', 'm-or', 'slot-home'].forEach(function (id) { $(id).classList.toggle('hide', !D.open); });
+    var until = D.event.changes_until || D.event.from;
+    $('m-until').textContent = D.open ? 'Changes allowed until ' + day(until) + '. Then the cards are printed.' : '';
+    if (D.open) { $('slot-home').appendChild($('pf')); fillForm(null, { meals: D.event.meals, kit: D.event.kit, save: 'Add to ' + D.team.name + ' team' }); }
+    show('m-home');
+  }
+  function mList() {
+    var list = people(), ok = list.filter(function (p) { return p.status === 'approved'; });
+    var riders = ok.filter(function (p) { return p.role === 'rider'; }).length;
+    var wait = list.length - ok.length;
+    document.querySelectorAll('.t-team').forEach(function (s) { s.textContent = D.team.name + ' team'; });
+    $('l-title').textContent = 'Your team · ' + ok.length;
+    $('l-sum').textContent = [riders + ' riders', (ok.length - riders) + ' officials', wait ? wait + ' waiting for your OK' : null].filter(Boolean).join(' · ');
+    var box = $('l-rows'); box.innerHTML = '';
+    if (!list.length) { var p0 = document.createElement('p'); p0.className = 'small'; p0.textContent = 'No one yet.'; box.appendChild(p0); }
+    list.forEach(function (p) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'row';
+      b.appendChild(avatar(p));
+      var g = document.createElement('span'); g.className = 'grow';
+      var n = document.createElement('b'); n.textContent = p.name;
+      var s = document.createElement('small'); s.textContent = line(p);
+      g.appendChild(n); g.appendChild(s); b.appendChild(g);
+      var t = document.createElement('span');
+      if (p.status === 'pending') { t.className = 'tag pu'; t.textContent = 'Waiting for you'; }
+      else if (!p.photo) { t.className = 'tag am'; t.textContent = 'No photo'; }
+      else { t.className = 'tag ok'; t.textContent = 'Ready'; }
+      b.appendChild(t);
+      b.addEventListener('click', function () { if (!D.open) return toast('Changes are closed. Ask the organiser.'); if (p.status === 'pending') return mJoin(); mEdit(p); });
+      box.appendChild(b);
+    });
+    $('l-help').textContent = D.open ? 'Tap a person to change their details or remove them. Changes allowed until ' + day(D.event.changes_until || D.event.from) + '.' : 'Changes are closed. Ask the organiser for any change.';
+    $('l-add').classList.toggle('hide', !D.open);
+    show('m-list');
+  }
+  $('l-add').addEventListener('click', mHome);
+  $('m-joincard').addEventListener('click', function () { mJoin(); });
+  function mEdit(p) {
+    $('slot-edit').appendChild($('pf'));
+    fillForm(p, { meals: D.event.meals, kit: D.event.kit, save: 'Save changes', title: p.name });
+    show('m-edit');
+  }
+  function mJoin() {
+    var url = SITE + '/t/' + D.team.join_code + '/join';
+    document.querySelectorAll('.t-team').forEach(function (s) { s.textContent = D.team.name + ' team'; });
+    $('j-label').textContent = 'Join link for ' + D.team.name;
+    $('j-link').textContent = url.replace(/^https:\/\//, '');
+    var text = 'Please add your details for ' + D.event.title + ' (' + D.team.name + ' team): photo, food and T-shirt size for your ID card. ' + url;
+    $('j-wa').href = 'https://wa.me/?text=' + encodeURIComponent(text);
+    $('j-copy').onclick = function () {
+      (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(function () { toast('Link copied'); }, function () { prompt('Copy this link', url); });
+    };
+    $('j-auto').checked = !!D.team.approve_all;
+    $('j-auto').setAttribute('aria-checked', String(!!D.team.approve_all));
+    $('j-auto').onchange = function () {
+      var on = $('j-auto').checked;
+      call({ t: T, action: 'approve_all', on: on }).then(function (r) {
+        if (r.error) { $('j-auto').checked = !on; return toast(r.message || 'Couldn’t change it.'); }
+        D.team.approve_all = on; $('j-auto').setAttribute('aria-checked', String(on));
+        toast(on ? 'New members go straight on the list' : 'You approve each new member');
+      });
+    };
+    var waiting = people().filter(function (p) { return p.status === 'pending'; });
+    $('j-wait-title').textContent = 'Waiting for your OK · ' + waiting.length;
+    $('j-all').classList.toggle('hide', !waiting.filter(function (p) { return !p.minor; }).length);
+    var box = $('j-rows'); box.innerHTML = '';
+    if (!waiting.length) { var p0 = document.createElement('p'); p0.className = 'small'; p0.textContent = 'No one is waiting. People who join show here.'; box.appendChild(p0); }
+    waiting.forEach(function (p) {
+      var r = document.createElement('div'); r.className = 'row'; r.style.cursor = 'default';
+      r.appendChild(avatar(p));
+      var g = document.createElement('span'); g.className = 'grow';
+      var n = document.createElement('b'); n.textContent = p.name;
+      var s = document.createElement('small'); s.textContent = line(p);
+      g.appendChild(n); g.appendChild(s); r.appendChild(g);
+      var x = document.createElement('button'); x.type = 'button'; x.className = 'link red'; x.textContent = '×'; x.setAttribute('aria-label', 'Remove ' + p.name); x.style.padding = '0 10px';
+      x.addEventListener('click', function () { if (confirm('Remove ' + p.name + '?')) review(p, 'remove', false); });
+      var a = document.createElement('button'); a.type = 'button'; a.className = 'btn sm'; a.textContent = 'Approve';
+      a.addEventListener('click', function () {
+        if (p.minor && !confirm(p.name + ' is under 18. Did a parent or guardian agree? Your name is recorded with it.')) return;
+        review(p, 'approve', p.minor);
+      });
+      r.appendChild(x); r.appendChild(a);
+      box.appendChild(r);
+    });
+    show('m-join');
+  }
+  function review(p, what, consent) {
+    return call({ t: T, action: 'review', person: p.id, do: what, consent: consent }).then(function (r) {
+      if (r.error) return toast(r.message || 'Something went wrong.');
+      toast(what === 'approve' ? first(p.name) + ' is on the list' : first(p.name) + ' removed');
+      load('join');
+    });
+  }
+  $('j-all').addEventListener('click', function () {
+    var list = people().filter(function (p) { return p.status === 'pending' && !p.minor; });
+    var b = $('j-all'); b.disabled = true;
+    Promise.all(list.map(function (p) { return call({ t: T, action: 'review', person: p.id, do: 'approve' }); })).then(function () {
+      b.disabled = false;
+      var left = people().filter(function (p) { return p.status === 'pending' && p.minor; }).length;
+      toast(list.length + ' approved' + (left ? ' · under 18s need your OK one by one' : ''));
+      load('join');
+    });
+  });
+
+  function load(view) {
+    return call({ t: T, action: 'get' }).then(function (r) {
+      if (!r.found) return fail('This link doesn’t work', 'Check that you have the whole link, or ask the organiser for your team’s link.');
+      D = r; D.manager = r.team.manager;
+      if (view === 'list') mList(); else if (view === 'join') mJoin(); else mHome();
+    }).catch(function () { fail('Couldn’t reach Veloxo', 'Check your internet connection and open the link again.'); });
+  }
+
+  // ───────── member ─────────
+  function jLoad() {
+    call({ j: J, action: 'info' }).then(function (r) {
+      if (!r.found) return fail('This link doesn’t work', 'Check that you have the whole link, or ask your team manager for it.');
+      D = r; D.manager = r.manager;
+      $('jh-event').textContent = r.event.title;
+      $('jh-team').textContent = 'Join the ' + r.team + ' team';
+      if (!r.open) {
+        $('jh-line').textContent = 'Changes are closed for this event. Ask ' + (r.manager || 'your team manager') + '.';
+        $('slot-join').classList.add('hide');
+        $('jh-privacy').textContent = '';
+        return show('j-home');
+      }
+      $('jh-line').textContent = (r.manager ? r.manager + ', your team manager, asked' : 'Your team manager asked') + ' you to add your details for your ID card, meals and kit.';
+      $('jh-privacy').textContent = 'The ' + r.team + ' team and the organiser see these details, for this event only.';
+      $('slot-join').appendChild($('pf'));
+      fillForm(null, { meals: r.meals, kit: r.kit, save: 'Join the ' + r.team + ' team' });
+      show('j-home');
+    }).catch(function () { fail('Couldn’t reach Veloxo', 'Check your internet connection and open the link again.'); });
+  }
+  function done(p, status) {
+    var ok = status === 'approved';
+    $('d-title').textContent = 'You’re on the ' + D.team + ' list';
+    $('d-line').textContent = ok ? 'Your ID card is printed and handed to you with your kit.' : (D.manager || 'Your team manager') + ' will confirm it. Then your ID card is printed and handed to you with your kit.';
+    var av = $('d-av'); av.innerHTML = '';
+    if (photo) { var i = document.createElement('img'); i.src = photo.url; i.alt = ''; av.appendChild(i); } else av.textContent = initials(p.name);
+    $('d-name').textContent = p.name.replace(/\s+/g, ' ').trim();
+    $('d-sub').textContent = [ROLES[p.role], D.team, p.food ? FOOD[p.food] : null, p.tshirt ? 'T-shirt ' + p.tshirt : null].filter(Boolean).join(' · ');
+    $('d-tag').className = 'tag ' + (ok ? 'ok' : 'pu');
+    $('d-tag').textContent = ok ? 'On the list' : 'Waiting for your manager';
+    var until = D.event.changes_until || D.event.from;
+    var steps = (ok ? [] : ['Your manager approves you']).concat([
+      'Your ID card is printed' + (until ? ' (after ' + day(until) + ')' : ''),
+      'Collect your card' + (D.kit ? ', T-shirt and kit bag at the kit desk' : ' at the kit desk') + '.' + (D.meals ? ' Show the card at every meal.' : '')]);
+    var ol = $('d-steps'); ol.innerHTML = '';
+    steps.forEach(function (s, k) {
+      var li = document.createElement('li'); var n = document.createElement('span'); n.className = 'n'; n.textContent = String(k + 1);
+      var t = document.createElement('span'); t.textContent = s; li.appendChild(n); li.appendChild(t); ol.appendChild(li);
+    });
+    $('d-change').textContent = 'To change your details, ask ' + (D.manager || 'your team manager') + '.';
+    show('j-done');
+  }
+
+  if (T) load('home');
+  else if (J) jLoad();
+  else fail('This link isn’t complete', 'Open the whole link your team manager or the organiser sent you.');
+})();
+</script>
+</body>
+</html>
