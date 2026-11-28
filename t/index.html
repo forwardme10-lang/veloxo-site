@@ -72,6 +72,17 @@
   .row b { display: block; font-size: 16px; }
   .row small { display: block; font-size: 14px; color: var(--muted); margin-top: 1px; }
   .row .grow { flex: 1; min-width: 0; }
+  /* long names wrap inside their own space (even one long word), and the buttons keep their size */
+  .row b, .row small { overflow-wrap: break-word; }
+  .row > .btn, .row > .icon-btn { flex-shrink: 0; }
+  /* waiting rows: the name gets the full width; Reject and Approve sit on their own line under it */
+  .row.wait { flex-wrap: wrap; row-gap: 8px; }
+  .row.wait .grow { flex: 1 1 calc(100% - 52px); }
+  .btn.reject { background: #fff; color: var(--red); border: 1.5px solid #fecaca; }
+  .btn.reject:active { background: #fef2f2; }
+  /* the two buttons share the line equally, lined up under the name (avatar 40 + gap 12) */
+  .row.wait .acts { display: flex; gap: 10px; align-items: center; width: 100%; padding-left: 52px; }
+  .row.wait .acts .btn { flex: 1; }
   .tag { font-size: 13px; font-weight: 700; padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
   .tag.ok { background: var(--green-bg); color: var(--green); }
   .tag.am { background: var(--amber-bg); color: var(--amber); }
@@ -487,21 +498,22 @@
     var box = $('j-rows'); box.innerHTML = '';
     if (!waiting.length) { var p0 = document.createElement('p'); p0.className = 'small'; p0.textContent = 'No one is waiting. People who join show here.'; box.appendChild(p0); }
     waiting.forEach(function (p) {
-      var r = document.createElement('div'); r.className = 'row'; r.style.cursor = 'default';
+      var r = document.createElement('div'); r.className = 'row wait'; r.style.cursor = 'default';
       r.appendChild(avatar(p));
       var g = document.createElement('span'); g.className = 'grow';
       var n = document.createElement('b'); n.textContent = p.name;
       var s = document.createElement('small'); s.textContent = line(p);
       g.appendChild(n); g.appendChild(s); r.appendChild(g);
-      var x = document.createElement('button'); x.type = 'button'; x.className = 'icon-btn'; x.setAttribute('aria-label', 'Remove ' + p.name);
-      x.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
-      x.addEventListener('click', function () { if (confirm('Remove ' + p.name + '?')) review(p, 'remove', false); });
+      var x = document.createElement('button'); x.type = 'button'; x.className = 'btn sm reject'; x.textContent = 'Reject';
+      x.setAttribute('aria-label', 'Reject ' + p.name);
+      x.addEventListener('click', function () { if (confirm('Reject ' + p.name + '? They won’t be on the team list or get an ID card.')) review(p, 'remove', false); });
       var a = document.createElement('button'); a.type = 'button'; a.className = 'btn sm'; a.textContent = 'Approve';
       a.addEventListener('click', function () {
         if (p.minor && !confirm(p.name + ' is under 18. Did a parent or guardian agree? Your name is recorded with it.')) return;
         review(p, 'approve', p.minor);
       });
-      r.appendChild(x); r.appendChild(a);
+      var acts = document.createElement('span'); acts.className = 'acts';
+      acts.appendChild(x); acts.appendChild(a); r.appendChild(acts);
       box.appendChild(r);
     });
     show('m-join');
@@ -509,7 +521,7 @@
   function review(p, what, consent) {
     return call({ t: T, action: 'review', person: p.id, do: what, consent: consent }).then(function (r) {
       if (r.error) return toast(r.message || 'Something went wrong.');
-      toast(what === 'approve' ? first(p.name) + ' is on the list' : first(p.name) + ' removed');
+      toast(what === 'approve' ? first(p.name) + ' is on the list' : first(p.name) + ' rejected');
       load('join');
     });
   }
