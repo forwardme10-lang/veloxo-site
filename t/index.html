@@ -80,7 +80,9 @@
   .row.wait .grow { flex: 1 1 calc(100% - 52px); }
   .btn.reject { background: #fff; color: var(--red); border: 1.5px solid #fecaca; }
   .btn.reject:active { background: #fef2f2; }
-  .row.wait .acts { display: flex; gap: 10px; align-items: center; justify-content: flex-end; width: 100%; }
+  /* the two buttons share the line equally, lined up under the name (avatar 40 + gap 12) */
+  .row.wait .acts { display: flex; gap: 10px; align-items: center; width: 100%; padding-left: 52px; }
+  .row.wait .acts .btn { flex: 1; }
   .tag { font-size: 13px; font-weight: 700; padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
   .tag.ok { background: var(--green-bg); color: var(--green); }
   .tag.am { background: var(--amber-bg); color: var(--amber); }
