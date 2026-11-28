@@ -72,6 +72,13 @@
   .row b { display: block; font-size: 16px; }
   .row small { display: block; font-size: 14px; color: var(--muted); margin-top: 1px; }
   .row .grow { flex: 1; min-width: 0; }
+  /* long names wrap inside their own space (even one long word), and the buttons keep their size */
+  .row b, .row small { overflow-wrap: break-word; }
+  .row > .btn, .row > .icon-btn { flex-shrink: 0; }
+  /* waiting rows: the name gets the full width; Remove and Approve sit on their own line under it */
+  .row.wait { flex-wrap: wrap; row-gap: 8px; }
+  .row.wait .grow { flex: 1 1 calc(100% - 52px); }
+  .row.wait .acts { display: flex; gap: 10px; align-items: center; justify-content: flex-end; width: 100%; }
   .tag { font-size: 13px; font-weight: 700; padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
   .tag.ok { background: var(--green-bg); color: var(--green); }
   .tag.am { background: var(--amber-bg); color: var(--amber); }
@@ -487,7 +494,7 @@
     var box = $('j-rows'); box.innerHTML = '';
     if (!waiting.length) { var p0 = document.createElement('p'); p0.className = 'small'; p0.textContent = 'No one is waiting. People who join show here.'; box.appendChild(p0); }
     waiting.forEach(function (p) {
-      var r = document.createElement('div'); r.className = 'row'; r.style.cursor = 'default';
+      var r = document.createElement('div'); r.className = 'row wait'; r.style.cursor = 'default';
       r.appendChild(avatar(p));
       var g = document.createElement('span'); g.className = 'grow';
       var n = document.createElement('b'); n.textContent = p.name;
@@ -501,7 +508,8 @@
         if (p.minor && !confirm(p.name + ' is under 18. Did a parent or guardian agree? Your name is recorded with it.')) return;
         review(p, 'approve', p.minor);
       });
-      r.appendChild(x); r.appendChild(a);
+      var acts = document.createElement('span'); acts.className = 'acts';
+      acts.appendChild(x); acts.appendChild(a); r.appendChild(acts);
       box.appendChild(r);
     });
     show('m-join');
