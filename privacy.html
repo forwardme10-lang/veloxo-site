@@ -40,7 +40,7 @@
       <p class="lede">What the Veloxo apps collect, why, who sees it, and your rights under India’s Digital Personal Data Protection Act, 2023.</p>
       <div class="meta">
         <nav class="tabs" aria-label="Legal pages"><a href="privacy.html" aria-current="page">Privacy Policy</a><a href="terms.html">Terms of Use</a><a href="delete-account.html">Delete your account</a></nav>
-        <span class="updated">Last updated 12 November 2026</span>
+        <span class="updated">Last updated 6 December 2026</span>
       </div>
     </div>
   </section>
@@ -76,7 +76,7 @@
               <tr><td>Profile photo</td><td>A photo you choose to add (optional)</td><td>Shown on your profile. It’s stored at a link that isn’t listed anywhere, but anyone who has the link can open it. Remove it any time in Edit profile</td></tr>
               <tr><td>Training</td><td>Your goal, riding days, training plan, workouts marked done, how each ride felt (1–10), dates you pause your plan, health notes you give us (for example in sign-up or “I’m not well”), the things Velo remembers about you (you can delete them in What Velo remembers), and the changes you or Velo make to your plan (kept so they can be undone)</td><td>To build and adapt your plan</td></tr>
               <tr><td>Rides from your device</td><td>Only after you connect Garmin, Wahoo or Intervals.icu (which can bring rides from Zwift and other services you link there). For each ride: start time, duration, distance, climbing, average and normalised power, training load, average and maximum heart rate, cadence, and whether it was indoors. When you connect, we can also bring in your rides from the past 12 months, where the service allows it. From Intervals.icu, if you allow it: resting heart rate, HRV and sleep. We don’t store the GPS track of your rides</td><td>To track your training and adapt your plan</td></tr>
-              <tr><td>Velo (SI coach: Sports Intelligence, built on AI)</td><td>The messages you send Velo, its replies, your weekly reviews, and the 👍 / 👎 you give a reply</td><td>To answer you. Velo also sees your profile, plan and your rides from connected devices (Garmin, Wahoo, Intervals.icu) to give relevant advice. Velo runs on AI and can make mistakes; it gives training guidance, not medical advice. Ratings help us improve Velo’s answers</td></tr>
+              <tr><td>Velo (SI coach: Sports Intelligence, built on AI)</td><td>The messages you send Velo, its replies, your weekly reviews, and the 👍 / 👎 you give a reply</td><td>To answer you. Velo also sees your goal and level, plan, ride summaries from connected devices (Garmin, Wahoo, Intervals.icu; never your location) and health notes you share. Only after you agree: Velo asks the first time you open it, and you can turn it off or delete your chat any time in Settings → Velo. Velo runs on AI and can make mistakes; it gives training guidance, not medical advice. Ratings help us improve Velo’s answers</td></tr>
               <tr><td>Events</td><td>Registrations, the distance you chose, bib number, attendance, finish time and rank</td><td>To register you, check you in on race day and publish results</td></tr>
               <tr><td>Payments</td><td>Amount and the UPI transaction number (UTR) you enter</td><td>So the club can confirm your entry fee. Veloxo never receives your money or your bank or card details</td></tr>
               <tr><td>Club licences (optional)</td><td>If you apply for a club or state association licence: your name, date of birth, gender, blood group, district, club, phone, emergency contact, a photo, pictures of both sides of your Aadhaar (masked Aadhaar is fine) and the last 4 digits, a date of birth proof, and the UPI transaction number (UTR) of the fee. For riders under 18: your parent or guardian’s name, relation and email, and when they agreed</td><td>So the club can check who you are and your age category, issue your licence, and enter you in district, state and national races. Your licence also gives you the club’s member price</td></tr>
@@ -112,7 +112,7 @@
             <div class="table-wrap"><table>
               <tr><th>Provider</th><th>For</th><th>Where</th></tr>
               <tr><td>Supabase</td><td>Database, sign-in and app back end</td><td>Mumbai, India</td></tr>
-              <tr><td>Anthropic (Claude)</td><td>Writing Velo’s replies and weekly reviews. Your messages and the training context are sent with each question: your profile, plan, health notes and the rides from your connected devices, including Garmin, Wahoo and Intervals.icu. Anthropic does not use them to train its models. To stop your ride data going to Velo, disconnect the device</td><td>United States</td></tr>
+              <tr><td>Anthropic (Claude)</td><td>Writing Velo’s replies and weekly reviews. Your messages and the training context are sent with each question: your profile, plan, health notes and the rides from your connected devices, including Garmin, Wahoo and Intervals.icu. Anthropic does not use them to train its models. Nothing is sent until you agree, the first time you open Velo. To stop it, turn off Settings → Velo → Let Velo use my data</td><td>United States</td></tr>
               <tr><td>Google</td><td>Sign in with Google (if you choose it) and Firebase Cloud Messaging for notifications</td><td>Global</td></tr>
               <tr><td>Resend</td><td>Sending emails: sign-up and password codes, a parent’s consent code, and licence lists and download links to the club that asked</td><td>United States</td></tr>
               <tr><td>Expo</td><td>App updates and sending notifications</td><td>United States</td></tr>
@@ -148,7 +148,7 @@
 <p>You can:</p>
             <ul>
               <li>see and correct your data in the app (Profile, Edit profile, Settings);</li>
-              <li>withdraw consent: turn off notifications, disconnect devices, turn off Velo’s use of your Garmin rides (Settings → Velo), or stop using Velo;</li>
+              <li>withdraw consent: turn off notifications, disconnect devices, turn off Velo or its use of your Garmin rides (Settings → Velo), or delete your chat with Velo;</li>
               <li>ask for a copy of your data (an export, including your rides) or ask us to delete it, by emailing <a href="mailto:support@veloxo.in">support@veloxo.in</a>;</li>
               <li>delete your account at any time;</li>
               <li>raise a complaint with us (below) and, if unresolved, with the Data Protection Board of India.</li>
@@ -182,11 +182,12 @@
             <h2>AI Transparency Statement</h2>
 <p>Velo, the coach inside Veloxo, writes its answers and weekly reviews with an AI model from Anthropic (Claude). Here is exactly how it uses your data.</p>
             <ul>
-              <li><strong>What Velo sees.</strong> When you ask Velo a question, or when it writes your weekly review, we send the AI model your question, your recent chat, your profile and training settings, your plan, your health notes, and a summary of your recent rides from connected devices (Garmin, Wahoo, Intervals.icu): date, duration, distance, power, heart rate, cadence and training load. It doesn’t see your email, phone number, payments or ID documents.</li>
+              <li><strong>What Velo sees.</strong> When you ask Velo a question, or when it writes your weekly review, we send the AI model your question, your recent chat, your profile and training settings, your plan, your health notes, and a summary of your recent rides from connected devices (Garmin, Wahoo, Intervals.icu): date, duration, distance, power, heart rate, cadence and training load, never your location. It doesn’t see your email, phone number, payments or ID documents.</li>
+              <li><strong>Your consent for Velo.</strong> Nothing goes to the AI model until you agree. The first time you open Velo, the app shows what is sent and asks “Allow and start” or “Not now”. With Not now, Velo stays off and the rest of Veloxo (your plan, devices, events) works as usual. You can change this any time in Settings → Velo → Let Velo use my data.</li>
               <li><strong>What it does with it.</strong> It answers your question and, if you ask, changes your plan (for example moving or easing a ride). It gives training guidance, not medical advice, and can make mistakes.</li>
               <li><strong>Your consent for Garmin.</strong> Velo uses your Garmin rides only after you agree. When you connect Garmin, the app asks “Let Velo use your Garmin rides?” and explains what is shared before you choose. Until you agree, Velo sees none of your Garmin rides or the riding summary built from them; your plan still uses them either way.</li>
               <li><strong>Other devices.</strong> For Wahoo and Intervals.icu, connecting the device lets Velo use its rides. To stop that, disconnect the device.</li>
-              <li><strong>Withdraw any time.</strong> Turn off Settings → Velo → Use my Garmin rides, or disconnect the device in the app or in its own app (for example Garmin Connect). From then on no ride data from that device goes to the AI model.</li>
+              <li><strong>Withdraw any time.</strong> Turn off Settings → Velo → Let Velo use my data (nothing goes to the AI model from then on), or Settings → Velo → Use my Garmin rides, or disconnect the device in the app or in its own app (for example Garmin Connect). From then on no ride data from that device goes to the AI model. Settings → Velo → Delete my chat with Velo deletes your messages and what Velo remembers.</li>
               <li><strong>No AI training.</strong> Anthropic does not use your data to train its models. Veloxo never uses data from your devices (including Garmin), or anything worked out from it, to train, evaluate or improve any AI model. Your 👍 / 👎 ratings only help us improve the instructions we give Velo.</li>
               <li><strong>Where it goes.</strong> The AI model runs on Anthropic’s servers in the United States. Each question is sent over an encrypted connection; the chat itself is stored in our own database in India.</li>
             </ul>
