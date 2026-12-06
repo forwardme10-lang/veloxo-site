@@ -214,6 +214,8 @@
     <div class="field" id="f-mobile"><label class="lbl" for="pf-mobile" id="pf-mobile-lbl">Mobile</label><div class="tel"><span>+91</span><input type="tel" id="pf-mobile" inputmode="numeric" autocomplete="tel-national" maxlength="11" placeholder="98400 12345"></div><p class="err"></p></div>
     <div class="field" id="f-food"><span class="lbl" id="pf-food-lbl">Food</span><div class="chips" id="pf-foods" role="group" aria-labelledby="pf-food-lbl"></div><p class="err"></p></div>
     <div class="field" id="f-tshirt"><span class="lbl" id="pf-tshirt-lbl">T-shirt</span><div class="chips" id="pf-sizes" role="group" aria-labelledby="pf-tshirt-lbl"></div><p class="err"></p></div>
+    <div id="pf-kit"></div>
+    <p class="small hide" id="pf-kit-line"></p>
     <div class="field hide" id="f-consent"><label class="tick"><input type="checkbox" id="pf-consent"><span id="pf-consent-text"></span></label><p class="err"></p></div>
     <p class="note hide" id="pf-minor"></p>
     <p class="err" id="pf-err" style="display:none" role="alert"></p>
@@ -238,7 +240,8 @@
   var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   var D = null;            // manager: team_portal reply; member: join info
   var edit = null;         // person being changed (manager)
-  var pick = { role: 'rider', food: null, tshirt: null };
+  var pick = { role: 'rider', food: null, tshirt: null, kit: {} };
+  var ITEMS = [];          // the event's kit items (2026-12-06); empty = the older single T-shirt question
   var photo = null;        // { blob, url } chosen in the form
 
   function day(s) { if (!s) return ''; var p = s.split('-'); return Number(p[2]) + ' ' + MON[Number(p[1]) - 1]; }
@@ -274,9 +277,44 @@
       var b = document.createElement('button');
       b.type = 'button'; b.className = 'chip'; b.textContent = labels ? labels[v] : v;
       b.setAttribute('aria-pressed', String(pick[key] === v));
-      b.addEventListener('click', function () { pick[key] = v; chips(box, list, labels, key); clearErr(key); if (key === 'role') minorUi(); });
+      b.addEventListener('click', function () { pick[key] = v; chips(box, list, labels, key); clearErr(key); if (key === 'role') { minorUi(); kitUi(); } });
       box.appendChild(b);
     });
+  }
+
+  // ───────── kit items: a size for each sized item the person's role gets ─────────
+  function forRole(role) { return ITEMS.filter(function (i) { return !i.roles || i.roles.indexOf(role) >= 0; }); }
+  function sizesText(kit, role) {
+    return (role ? forRole(role) : ITEMS).filter(function (i) { return i.sizes && kit && kit[i.id]; }).map(function (i) { return i.name + ' ' + kit[i.id]; }).join(' · ');
+  }
+  function kitUi() {
+    var box = $('pf-kit'); box.innerHTML = '';
+    if (!ITEMS.length) { $('pf-kit-line').classList.add('hide'); return; }
+    var mine = forRole(pick.role);
+    mine.filter(function (i) { return i.sizes && i.sizes.length; }).forEach(function (it) {
+      var f = document.createElement('div'); f.className = 'field'; f.id = 'f-kit:' + it.id;
+      var l = document.createElement('span'); l.className = 'lbl'; l.id = 'lbl-kit-' + it.id; l.textContent = it.name + ' size';
+      var c = document.createElement('div'); c.className = 'chips'; c.setAttribute('role', 'group'); c.setAttribute('aria-labelledby', l.id);
+      it.sizes.forEach(function (z) {
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = z;
+        b.setAttribute('aria-pressed', String(pick.kit[it.id] === z));
+        b.addEventListener('click', function () {
+          pick.kit[it.id] = z; f.classList.remove('bad');
+          Array.prototype.forEach.call(c.children, function (x) { x.setAttribute('aria-pressed', String(x.textContent === z)); });
+        });
+        c.appendChild(b);
+      });
+      f.appendChild(l); f.appendChild(c);
+      if (it.chart && /^https:\/\//.test(it.chart)) {
+        var a = document.createElement('a'); a.href = it.chart; a.target = '_blank'; a.rel = 'noopener'; a.className = 'link'; a.textContent = 'See the size chart';
+        f.appendChild(a);
+      }
+      var e = document.createElement('p'); e.className = 'err'; f.appendChild(e);
+      box.appendChild(f);
+    });
+    var line = $('pf-kit-line');
+    line.textContent = mine.length ? 'At the kit desk: ' + mine.map(function (i) { return i.name; }).join(', ') + '.' : '';
+    line.classList.toggle('hide', !mine.length);
   }
 
   // ───────── photo: shrink in the browser (max 900 px), JPEG ─────────
@@ -319,6 +357,9 @@
       var b = errBox(k); if (!b) return;
       var m = errs[k]; b.classList.toggle('bad', !!m); b.querySelector('.err').textContent = m || '';
     });
+    Array.prototype.forEach.call($('pf-kit').children, function (b) {
+      var m = errs[b.id.slice(2)]; b.classList.toggle('bad', !!m); b.querySelector('.err').textContent = m || '';
+    });
     var firstBad = document.querySelector('#pf .bad');
     if (firstBad) firstBad.scrollIntoView({ block: 'center', behavior: 'smooth' });
   }
@@ -335,7 +376,9 @@
   function fillForm(p, opts) {
     edit = p || null;
     photo = null;
-    pick = { role: p ? p.role : 'rider', food: p ? p.food : null, tshirt: p ? p.tshirt : null };
+    pick = { role: p ? p.role : 'rider', food: p ? p.food : null, tshirt: p ? p.tshirt : null, kit: Object.assign({}, p && p.kit) };
+    ITEMS = opts.kit ? (opts.items || []) : [];
+
     $('pf-name').value = p ? p.name : '';
     $('pf-dob').value = p && p.dob ? p.dob : '';
     $('pf-dob').max = today();
@@ -348,7 +391,7 @@
     chips($('pf-foods'), ['veg', 'non_veg'], FOOD, 'food');
     chips($('pf-sizes'), SIZES, null, 'tshirt');
     $('f-food').classList.toggle('hide', !opts.meals);
-    $('f-tshirt').classList.toggle('hide', !opts.kit);
+    $('f-tshirt').classList.toggle('hide', !opts.kit || ITEMS.length > 0);
     $('pf-title').textContent = opts.title || '';
     $('pf-title').classList.toggle('hide', !opts.title);
     $('pf-save').textContent = opts.save;
@@ -358,12 +401,13 @@
     $('pf-name-lbl').textContent = member ? 'Your full name (as on the card)' : 'Full name (as on the card)';
     $('pf-role-lbl').textContent = member ? 'You are a' : 'Role';
     $('pf-mobile-lbl').textContent = member ? 'Your mobile' : 'Mobile · optional';
+    kitUi();
     setErrs({}); formErr('');
     minorUi();
   }
   function person() {
     return { id: edit ? edit.id : null, name: $('pf-name').value, role: pick.role, dob: $('pf-dob').value, mobile: $('pf-mobile').value,
-             food: pick.food, tshirt: pick.tshirt, consent: $('pf-consent').checked };
+             food: pick.food, tshirt: pick.tshirt, kit: pick.kit, consent: $('pf-consent').checked };
   }
 
   $('pf').addEventListener('submit', function (e) {
@@ -409,7 +453,7 @@
   // ───────── manager ─────────
   function people() { return (D.people || []).filter(function (p) { return p.status !== 'removed'; }); }
   function line(p) {
-    return [ROLES[p.role] || 'Person', p.food ? FOOD[p.food] : null, p.tshirt, p.minor ? 'under 18' : null].filter(Boolean).join(' · ');
+    return [ROLES[p.role] || 'Person', p.food ? FOOD[p.food] : null, sizesText(p.kit, p.role) || p.tshirt, p.minor ? 'under 18' : null].filter(Boolean).join(' · ');
   }
   function avatar(p) {
     var a = document.createElement('span'); a.className = 'av';
@@ -432,7 +476,7 @@
     ['m-joincard', 'm-or', 'slot-home'].forEach(function (id) { $(id).classList.toggle('hide', !D.open); });
     var until = D.event.changes_until || D.event.from;
     $('m-until').textContent = D.open ? 'Changes allowed until ' + day(until) + '. Then the cards are printed.' : '';
-    if (D.open) { $('slot-home').appendChild($('pf')); fillForm(null, { meals: D.event.meals, kit: D.event.kit, save: 'Add to ' + D.team.name + ' team' }); }
+    if (D.open) { $('slot-home').appendChild($('pf')); fillForm(null, { meals: D.event.meals, kit: D.event.kit, items: D.event.kit_items, save: 'Add to ' + D.team.name + ' team' }); }
     show('m-home');
   }
   function mList() {
@@ -467,7 +511,7 @@
   $('m-joincard').addEventListener('click', function () { mJoin(); });
   function mEdit(p) {
     $('slot-edit').appendChild($('pf'));
-    fillForm(p, { meals: D.event.meals, kit: D.event.kit, save: 'Save changes', title: p.name });
+    fillForm(p, { meals: D.event.meals, kit: D.event.kit, items: D.event.kit_items, save: 'Save changes', title: p.name });
     show('m-edit');
   }
   function mJoin() {
@@ -538,6 +582,7 @@
     return call({ t: T, action: 'get' }).then(function (r) {
       if (!r.found) return fail('This link doesn’t work', 'Check that you have the whole link, or ask the organiser for your team’s link.');
       D = r; D.manager = r.team.manager;
+      ITEMS = r.event.kit ? (r.event.kit_items || []) : []; // the list shows each person's sizes, even when the form isn't open
       if (view === 'list') mList(); else if (view === 'join') mJoin(); else mHome();
     }).catch(function () { fail('Couldn’t reach Veloxo', 'Check your internet connection and open the link again.'); });
   }
@@ -547,6 +592,7 @@
     call({ j: J, action: 'info' }).then(function (r) {
       if (!r.found) return fail('This link doesn’t work', 'Check that you have the whole link, or ask your team manager for it.');
       D = r; D.manager = r.manager;
+      ITEMS = r.kit ? (r.event.kit_items || []) : [];
       $('jh-event').textContent = r.event.title;
       $('jh-team').textContent = 'Join the ' + r.team + ' team';
       if (!r.open) {
@@ -558,9 +604,15 @@
       $('jh-line').textContent = (r.manager ? r.manager + ', your team manager, asked' : 'Your team manager asked') + ' you to add your details for your ID card, meals and kit.';
       $('jh-privacy').textContent = 'The ' + r.team + ' team and the organiser see these details, for this event only.';
       $('slot-join').appendChild($('pf'));
-      fillForm(null, { meals: r.meals, kit: r.kit, save: 'Join the ' + r.team + ' team' });
+      fillForm(null, { meals: r.meals, kit: r.kit, items: r.event.kit_items, save: 'Join the ' + r.team + ' team' });
       show('j-home');
     }).catch(function () { fail('Couldn’t reach Veloxo', 'Check your internet connection and open the link again.'); });
+  }
+  function kitPickup(role) {
+    var names = ITEMS.length ? forRole(role).map(function (i) { return i.name; }) : ['T-shirt', 'kit bag'];
+    if (!names.length) return ' at the kit desk';
+    if (names.length > 1) names = [names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1]];
+    return ', ' + names[0] + ' at the kit desk';
   }
   function done(p, status) {
     var ok = status === 'approved';
@@ -569,13 +621,13 @@
     var av = $('d-av'); av.innerHTML = '';
     if (photo) { var i = document.createElement('img'); i.src = photo.url; i.alt = ''; av.appendChild(i); } else av.textContent = initials(p.name);
     $('d-name').textContent = p.name.replace(/\s+/g, ' ').trim();
-    $('d-sub').textContent = [ROLES[p.role], D.team, p.food ? FOOD[p.food] : null, p.tshirt ? 'T-shirt ' + p.tshirt : null].filter(Boolean).join(' · ');
+    $('d-sub').textContent = [ROLES[p.role], D.team, p.food ? FOOD[p.food] : null, sizesText(p.kit, p.role) || (p.tshirt ? 'T-shirt ' + p.tshirt : null)].filter(Boolean).join(' · ');
     $('d-tag').className = 'tag ' + (ok ? 'ok' : 'pu');
     $('d-tag').textContent = ok ? 'On the list' : 'Waiting for your manager';
     var until = D.event.changes_until || D.event.from;
     var steps = (ok ? [] : ['Your manager approves you']).concat([
       'Your ID card is printed' + (until ? ' (after ' + day(until) + ')' : ''),
-      'Collect your card' + (D.kit ? ', T-shirt and kit bag at the kit desk' : ' at the kit desk') + '.' + (D.meals ? ' Show the card at every meal.' : '')]);
+      'Collect your card' + (D.kit ? kitPickup(p.role) : ' at the kit desk') + '.' + (D.meals ? ' Show the card at every meal.' : '')]);
     var ol = $('d-steps'); ol.innerHTML = '';
     steps.forEach(function (s, k) {
       var li = document.createElement('li'); var n = document.createElement('span'); n.className = 'n'; n.textContent = String(k + 1);
