@@ -184,6 +184,16 @@
       maps.href = v.start_map_url || 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(v.start_location);
       maps.target = '_blank'; maps.rel = 'noopener';
       where.appendChild(maps);
+      if (v.parking_note) {
+        where.appendChild(document.createElement('br'));
+        where.appendChild(document.createTextNode('Parking: ' + v.parking_note));
+        if (v.parking_map_url) {
+          where.appendChild(document.createTextNode(' · '));
+          var pm = document.createElement('a');
+          pm.textContent = 'Map'; pm.href = v.parking_map_url; pm.target = '_blank'; pm.rel = 'noopener';
+          where.appendChild(pm);
+        }
+      }
       var box = $('rides');
       (v.rides || []).forEach(function (r) {
         var a = avail(r.taken, r.slots);

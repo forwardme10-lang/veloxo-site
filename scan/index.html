@@ -404,7 +404,11 @@
       tone(true);
       res('kit', 'Hand over card + kit', 'Not collected yet', p, []);
       var b = $('r-body');
-      [['ID card ' + p.card_no, true], [p.tshirt ? 'T-shirt ' + p.tshirt : 'T-shirt (no size chosen)', true], ['Kit bag', true]].forEach(function (x) {
+      // The person's items for their role, with their size for sized ones (kit items, 2026-12-06); older replies had only tshirt.
+      var items = Array.isArray(p.kit) ? p.kit.map(function (k) {
+        return [k.kind === 'item' && !k.size ? k.name : k.name + ' ' + (k.size || '(no size chosen)'), true];
+      }) : [[p.tshirt ? 'T-shirt ' + p.tshirt : 'T-shirt (no size chosen)', true], ['Kit bag', true]];
+      [['ID card ' + p.card_no, true]].concat(items).forEach(function (x) {
         var l = document.createElement('label'); l.className = 'check'; var c = document.createElement('input'); c.type = 'checkbox'; c.checked = x[1];
         l.appendChild(c); l.appendChild(document.createTextNode(x[0])); b.appendChild(l);
       });
